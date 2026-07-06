@@ -300,7 +300,7 @@ describe('Simple Client-Side Server Example', function () {
 <script async src="https://static.codepen.io/assets/embed/ei.js"></script>
 
 When the test executes, Polly will detect that we've set a custom intercept rule for
-`https://jsonplaceholder.typicode.com/posts/404` and will deffer to the intercept handler
+`https://jsonplaceholder.typicode.com/posts/404` and will defer to the intercept handler
 to handle the response for that request. You will see the following in the console:
 
 ```text
