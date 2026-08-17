@@ -50,7 +50,6 @@ export default class HttpAdapter extends Adapter {
     this.unpatchOverriddenMethods();
     nock.cleanAll();
     nock.restore();
-    this.NativeClientRequest = null;
   }
 
   setupNock() {

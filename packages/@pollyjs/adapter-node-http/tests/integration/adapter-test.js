@@ -62,6 +62,20 @@ describe('Integration | Node Http Adapter', function () {
     adapterIdentifierTests();
     commonTests(http);
 
+    it('should finish a passthrough request registered while stopping', async function () {
+      const url = 'http://localhost:4000/api';
+      const { server } = this.polly;
+
+      this.polly.configure({ flushRequestsOnStop: true });
+      server.any(url).passthrough();
+
+      const stopping = this.polly.stop();
+      const request = nativeRequest(http, url);
+      const [, response] = await Promise.all([stopping, request]);
+
+      expect(response.status).to.equal(200);
+    });
+
     it('should be able to download binary content', async function () {
       const fetch = async () =>
         Buffer.from(
