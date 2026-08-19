@@ -8,7 +8,14 @@ import { URL } from '@pollyjs/utils';
  * @returns {string}
  */
 export default function getUrlFromOptions(options = {}) {
-  if (options.href) {
+  // Node's http.request documents hostname, host, path, port, and protocol.
+  // `href` is not a standard option, but some clients set it to a stale or
+  // unrelated value. Prefer the documented fields whenever they are present.
+  const hasStandardUrlParts = Boolean(
+    options.hostname || options.host || options.path
+  );
+
+  if (options.href && !hasStandardUrlParts) {
     return options.href;
   }
 
