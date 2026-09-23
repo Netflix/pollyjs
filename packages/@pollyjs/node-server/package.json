@@ -36,7 +36,8 @@
   "scripts": {
     "build": "rollup -c",
     "watch": "yarn build -w",
-    "watch-all": "yarn build"
+    "watch-all": "yarn build",
+    "test:build": "rollup -c rollup.config.test.js"
   },
   "dependencies": {
     "@pollyjs/utils": "^6.0.6",
@@ -49,6 +50,7 @@
     "nocache": "^3.0.1"
   },
   "devDependencies": {
+    "rimraf": "^3.0.2",
     "rollup": "^1.14.6"
   }
 }
