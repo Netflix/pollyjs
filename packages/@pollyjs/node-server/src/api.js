@@ -16,7 +16,13 @@ export default class API {
   }
 
   getRecording(recording) {
-    const recordingFilename = this.filenameFor(recording);
+    let recordingFilename;
+
+    try {
+      recordingFilename = this.filenameFor(recording);
+    } catch (error) {
+      return this.respond(400, { error: error.message });
+    }
 
     if (fs.existsSync(recordingFilename)) {
       return this.respond(200, fs.readJsonSync(recordingFilename));
@@ -26,7 +32,15 @@ export default class API {
   }
 
   saveRecording(recording, data) {
-    fs.outputJsonSync(this.filenameFor(recording), data, {
+    let recordingFilename;
+
+    try {
+      recordingFilename = this.filenameFor(recording);
+    } catch (error) {
+      return this.respond(400, { error: error.message });
+    }
+
+    fs.outputJsonSync(recordingFilename, data, {
       spaces: 2
     });
 
@@ -34,7 +48,13 @@ export default class API {
   }
 
   deleteRecording(recording) {
-    const recordingFilename = this.filenameFor(recording);
+    let recordingFilename;
+
+    try {
+      recordingFilename = this.filenameFor(recording);
+    } catch (error) {
+      return this.respond(400, { error: error.message });
+    }
 
     if (fs.existsSync(recordingFilename)) {
       fs.removeSync(recordingFilename);
@@ -44,7 +64,42 @@ export default class API {
   }
 
   filenameFor(recording) {
-    return path.join(this.recordingsDir, recording, 'recording.har');
+    assert(
+      `Invalid recording name provided. Expected string, received: "${typeof recording}".`,
+      typeof recording === 'string' && recording.length > 0
+    );
+
+    let sanitizedRecording = recording;
+
+    try {
+      sanitizedRecording = decodeURIComponent(recording);
+    } catch (_e) {
+      // If malformed URI sequence, keep original string
+    }
+
+    const resolvedBase = path.resolve(this.recordingsDir);
+    const targetPath = path.resolve(resolvedBase, recording, 'recording.har');
+    const decodedTargetPath = path.resolve(
+      resolvedBase,
+      sanitizedRecording,
+      'recording.har'
+    );
+
+    const relative = path.relative(resolvedBase, targetPath);
+    const decodedRelative = path.relative(resolvedBase, decodedTargetPath);
+
+    if (
+      relative.startsWith('..') ||
+      path.isAbsolute(relative) ||
+      decodedRelative.startsWith('..') ||
+      path.isAbsolute(decodedRelative)
+    ) {
+      throw new Error(
+        `Invalid recording name "${recording}". Path traversal is not permitted.`
+      );
+    }
+
+    return targetPath;
   }
 
   respond(status, body) {

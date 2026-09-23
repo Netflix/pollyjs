@@ -28,7 +28,7 @@ export default function registerAPI(app, config) {
 
     res.status(status);
 
-    if (status === 200) {
+    if (status === 200 || body) {
       res.json(body);
     } else {
       res.end();
